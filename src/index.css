@@ -1,0 +1,571 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    --accent-50: #f0fdfa;
+    --accent-100: #ccfbf1;
+    --accent-200: #99f6e4;
+    --accent-300: #5eead4;
+    --accent-400: #2dd4bf;
+    --accent-600: #0d9488;
+    --accent-700: #0f766e;
+    --accent-800: #115e59;
+    --accent-900: #134e4a;
+    --accent-dark-bg: #0b2c2c;
+    --accent-dark-border: #115e59;
+    --accent-dark-text: #5eead4;
+  }
+
+  /* Gold & Navy (Al-Borg Classic Palette) */
+  html[data-accent="gold"] {
+    --accent-50: #fdf8eb;
+    --accent-100: #f8ecc9;
+    --accent-200: #eed693;
+    --accent-300: #e0b956;
+    --accent-400: #d4a438;
+    --accent-600: #b8912e;
+    --accent-700: #9a741c;
+    --accent-800: #7c5c14;
+    --accent-900: #5e440d;
+    --accent-dark-bg: #2a2110;
+    --accent-dark-border: #8c6b1c;
+    --accent-dark-text: #f3d27a;
+  }
+
+  /* Executive Royal Blue */
+  html[data-accent="navy"] {
+    --accent-50: #eff6ff;
+    --accent-100: #dbeafe;
+    --accent-200: #bfdbfe;
+    --accent-300: #93c5fd;
+    --accent-400: #60a5fa;
+    --accent-600: #2563eb;
+    --accent-700: #1d4ed8;
+    --accent-800: #1e40af;
+    --accent-900: #1e3a8a;
+    --accent-dark-bg: #112242;
+    --accent-dark-border: #1d4ed8;
+    --accent-dark-text: #93c5fd;
+  }
+
+  /* Financial Emerald */
+  html[data-accent="emerald"] {
+    --accent-50: #ecfdf5;
+    --accent-100: #d1fae5;
+    --accent-200: #a7f3d0;
+    --accent-300: #6ee7b7;
+    --accent-400: #34d399;
+    --accent-600: #059669;
+    --accent-700: #047857;
+    --accent-800: #065f46;
+    --accent-900: #064e3b;
+    --accent-dark-bg: #092b22;
+    --accent-dark-border: #047857;
+    --accent-dark-text: #6ee7b7;
+  }
+
+  /* Classic Burgundy */
+  html[data-accent="burgundy"] {
+    --accent-50: #fff1f2;
+    --accent-100: #ffe4e6;
+    --accent-200: #fecdd3;
+    --accent-300: #fda4af;
+    --accent-400: #fb7185;
+    --accent-600: #be123c;
+    --accent-700: #9f1239;
+    --accent-800: #881337;
+    --accent-900: #6b0f2c;
+    --accent-dark-bg: #2f121d;
+    --accent-dark-border: #9f1239;
+    --accent-dark-text: #fda4af;
+  }
+
+  /* Formal Graphite Slate */
+  html[data-accent="slate"] {
+    --accent-50: #f8fafc;
+    --accent-100: #f1f5f9;
+    --accent-200: #e2e8f0;
+    --accent-300: #cbd5e1;
+    --accent-400: #94a3b8;
+    --accent-600: #475569;
+    --accent-700: #334155;
+    --accent-800: #1e293b;
+    --accent-900: #0f172a;
+    --accent-dark-bg: #1e293b;
+    --accent-dark-border: #475569;
+    --accent-dark-text: #e2e8f0;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+    overscroll-behavior-y: none;
+  }
+
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html.dark body {
+    background-color: #090e1a;
+    color: #f1f5f9;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748b;
+    opacity: 1;
+  }
+
+  html.dark input::placeholder,
+  html.dark textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+  }
+
+  html.dark input,
+  html.dark select,
+  html.dark textarea {
+    background-color: #0b1322;
+    color: #f8fafc;
+    border-color: #334155;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Cohesive, lighter high-contrast Dark Mode fallbacks so numbers stay crisp and easy to read */
+html.dark .bg-white:not([class*="dark:bg-"]),
+html.dark .bg-white\/90:not([class*="dark:bg-"]),
+html.dark .bg-white\/80:not([class*="dark:bg-"]),
+html.dark .bg-white\/70:not([class*="dark:bg-"]) {
+  background-color: #172336;
+}
+html.dark .bg-slate-50:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/90:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/80:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/60:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/50:not([class*="dark:bg-"]),
+html.dark .bg-slate-50\/40:not([class*="dark:bg-"]) {
+  background-color: #1e2d44;
+}
+html.dark .bg-slate-100:not([class*="dark:bg-"]),
+html.dark .bg-slate-100\/80:not([class*="dark:bg-"]),
+html.dark .bg-slate-100\/70:not([class*="dark:bg-"]) {
+  background-color: #263854;
+}
+html.dark .bg-slate-200:not([class*="dark:bg-"]),
+html.dark .bg-slate-200\/80:not([class*="dark:bg-"]),
+html.dark .bg-slate-200\/70:not([class*="dark:bg-"]) {
+  background-color: #304564;
+}
+html.dark .hover\:bg-slate-50:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-50\/70:not([class*="dark:hover:bg-"]):hover {
+  background-color: #22334d;
+}
+html.dark .hover\:bg-slate-100:not([class*="dark:hover:bg-"]):hover {
+  background-color: #2c405d;
+}
+html.dark .hover\:bg-slate-200:not([class*="dark:hover:bg-"]):hover,
+html.dark .hover\:bg-slate-200\/70:not([class*="dark:hover:bg-"]):hover {
+  background-color: #385073;
+}
+
+html.dark .border-slate-200:not([class*="dark:border-"]),
+html.dark .border-slate-200\/80:not([class*="dark:border-"]),
+html.dark .border-slate-300:not([class*="dark:border-"]),
+html.dark .border-slate-300\/70:not([class*="dark:border-"]) {
+  border-color: #2b3b52;
+}
+html.dark .border-slate-100:not([class*="dark:border-"]) {
+  border-color: #1e293b;
+}
+html.dark .divide-slate-100 > :not(:last-child),
+html.dark .divide-slate-200 > :not(:last-child) {
+  border-color: #1e293b;
+}
+
+html.dark .text-slate-950:not([class*="dark:text-"]),
+html.dark .text-slate-900:not([class*="dark:text-"]) {
+  color: #f8fafc;
+}
+html.dark .text-slate-800:not([class*="dark:text-"]) {
+  color: #f1f5f9;
+}
+html.dark .text-slate-700:not([class*="dark:text-"]) {
+  color: #e2e8f0;
+}
+html.dark .text-slate-600:not([class*="dark:text-"]),
+html.dark .text-slate-500:not([class*="dark:text-"]) {
+  color: #cbd5e1;
+}
+html.dark .text-slate-400:not([class*="dark:text-"]),
+html.dark .text-slate-300:not([class*="dark:text-"]) {
+  color: #94a3b8;
+}
+
+html.dark .bg-teal-50:not([class*="dark:bg-"]),
+html.dark .bg-teal-50\/80:not([class*="dark:bg-"]),
+html.dark .bg-teal-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-teal-50\/60:not([class*="dark:bg-"]),
+html.dark .bg-teal-50\/50:not([class*="dark:bg-"]),
+html.dark .bg-teal-50\/40:not([class*="dark:bg-"]),
+html.dark .bg-teal-50\/25:not([class*="dark:bg-"]),
+html.dark .bg-teal-50\/20:not([class*="dark:bg-"]),
+html.dark .bg-teal-100:not([class*="dark:bg-"]),
+html.dark .bg-teal-100\/80:not([class*="dark:bg-"]),
+html.dark .bg-teal-100\/70:not([class*="dark:bg-"]) {
+  background-color: var(--accent-dark-bg);
+}
+html.dark .border-teal-200:not([class*="dark:border-"]),
+html.dark .border-teal-300:not([class*="dark:border-"]) {
+  border-color: var(--accent-dark-border);
+}
+html.dark .text-teal-950:not([class*="dark:text-"]),
+html.dark .text-teal-900:not([class*="dark:text-"]),
+html.dark .text-teal-800:not([class*="dark:text-"]),
+html.dark .text-teal-700:not([class*="dark:text-"]),
+html.dark .text-teal-700\/70:not([class*="dark:text-"]) {
+  color: var(--accent-dark-text);
+}
+
+/* Dynamic accent palette overrides across light & dark modes */
+html[data-accent]:not([data-accent="teal"]) .bg-teal-700 {
+  background-color: var(--accent-700);
+}
+html[data-accent]:not([data-accent="teal"]) .bg-teal-600 {
+  background-color: var(--accent-600);
+}
+html[data-accent]:not([data-accent="teal"]) .bg-teal-800 {
+  background-color: var(--accent-800);
+}
+html[data-accent]:not([data-accent="teal"]) .hover\:bg-teal-800:hover {
+  background-color: var(--accent-800);
+}
+html[data-accent]:not([data-accent="teal"]) .hover\:bg-teal-700:hover {
+  background-color: var(--accent-700);
+}
+html[data-accent]:not([data-accent="teal"]) .hover\:bg-teal-50:hover {
+  background-color: var(--accent-50);
+}
+html[data-accent]:not([data-accent="teal"]):not(.dark) .bg-teal-50,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .bg-teal-50\/80,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .bg-teal-50\/70,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .bg-teal-50\/60,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .bg-teal-50\/50,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .bg-teal-50\/40 {
+  background-color: var(--accent-50);
+}
+html[data-accent]:not([data-accent="teal"]):not(.dark) .bg-teal-100,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .bg-teal-100\/80,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .bg-teal-100\/70 {
+  background-color: var(--accent-100);
+}
+html[data-accent]:not([data-accent="teal"]):not(.dark) .border-teal-200,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .border-teal-300 {
+  border-color: var(--accent-200);
+}
+html[data-accent]:not([data-accent="teal"]) .border-teal-600,
+html[data-accent]:not([data-accent="teal"]) .border-teal-700 {
+  border-color: var(--accent-700);
+}
+html[data-accent]:not([data-accent="teal"]) .focus\:border-teal-600:focus,
+html[data-accent]:not([data-accent="teal"]) .focus\:border-teal-500:focus {
+  border-color: var(--accent-600);
+}
+html[data-accent]:not([data-accent="teal"]):not(.dark) .text-teal-950,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .text-teal-900,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .text-teal-800 {
+  color: var(--accent-900);
+}
+html[data-accent]:not([data-accent="teal"]):not(.dark) .text-teal-700,
+html[data-accent]:not([data-accent="teal"]):not(.dark) .text-teal-600 {
+  color: var(--accent-700);
+}
+html.dark[data-accent]:not([data-accent="teal"]) .dark\:text-teal-400,
+html.dark[data-accent]:not([data-accent="teal"]) .dark\:text-teal-300,
+html.dark[data-accent]:not([data-accent="teal"]) .dark\:text-teal-200,
+html.dark[data-accent]:not([data-accent="teal"]) .text-teal-400,
+html.dark[data-accent]:not([data-accent="teal"]) .text-teal-300 {
+  color: var(--accent-dark-text);
+}
+html.dark[data-accent]:not([data-accent="teal"]) .dark\:bg-teal-950,
+html.dark[data-accent]:not([data-accent="teal"]) .dark\:bg-teal-900\/40,
+html.dark[data-accent]:not([data-accent="teal"]) .dark\:bg-teal-900\/30 {
+  background-color: var(--accent-dark-bg);
+}
+html.dark[data-accent]:not([data-accent="teal"]) .dark\:border-teal-800,
+html.dark[data-accent]:not([data-accent="teal"]) .dark\:border-teal-700 {
+  border-color: var(--accent-dark-border);
+}
+
+html.dark .bg-emerald-50:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/80:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/60:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/50:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/40:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/35:not([class*="dark:bg-"]),
+html.dark .bg-emerald-50\/30:not([class*="dark:bg-"]),
+html.dark .bg-emerald-100:not([class*="dark:bg-"]),
+html.dark .bg-emerald-100\/70:not([class*="dark:bg-"]) {
+  background-color: #092b22;
+}
+html.dark .border-emerald-200:not([class*="dark:border-"]),
+html.dark .border-emerald-300:not([class*="dark:border-"]) {
+  border-color: #047857;
+}
+html.dark .text-emerald-950:not([class*="dark:text-"]),
+html.dark .text-emerald-900:not([class*="dark:text-"]),
+html.dark .text-emerald-800:not([class*="dark:text-"]),
+html.dark .text-emerald-700:not([class*="dark:text-"]) {
+  color: #6ee7b7;
+}
+
+html.dark .bg-amber-50:not([class*="dark:bg-"]),
+html.dark .bg-amber-50\/90:not([class*="dark:bg-"]),
+html.dark .bg-amber-50\/80:not([class*="dark:bg-"]),
+html.dark .bg-amber-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-amber-50\/50:not([class*="dark:bg-"]),
+html.dark .bg-amber-50\/40:not([class*="dark:bg-"]),
+html.dark .bg-amber-50\/30:not([class*="dark:bg-"]),
+html.dark .bg-amber-50\/25:not([class*="dark:bg-"]),
+html.dark .bg-amber-100:not([class*="dark:bg-"]) {
+  background-color: #2f1d07;
+}
+html.dark .border-amber-200:not([class*="dark:border-"]),
+html.dark .border-amber-300:not([class*="dark:border-"]) {
+  border-color: #b45309;
+}
+html.dark .text-amber-950:not([class*="dark:text-"]),
+html.dark .text-amber-900:not([class*="dark:text-"]),
+html.dark .text-amber-900\/85:not([class*="dark:text-"]),
+html.dark .text-amber-800:not([class*="dark:text-"]),
+html.dark .text-amber-700:not([class*="dark:text-"]) {
+  color: #fcd34d;
+}
+
+html.dark .bg-red-50:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/90:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/85:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/80:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/70:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/60:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/50:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/45:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/40:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/30:not([class*="dark:bg-"]),
+html.dark .bg-red-50\/25:not([class*="dark:bg-"]),
+html.dark .bg-red-100:not([class*="dark:bg-"]),
+html.dark .bg-red-100\/70:not([class*="dark:bg-"]) {
+  background-color: #311216;
+}
+html.dark .border-red-200:not([class*="dark:border-"]),
+html.dark .border-red-300:not([class*="dark:border-"]) {
+  border-color: #b91c1c;
+}
+html.dark .text-red-950:not([class*="dark:text-"]),
+html.dark .text-red-900:not([class*="dark:text-"]),
+html.dark .text-red-900\/85:not([class*="dark:text-"]),
+html.dark .text-red-800:not([class*="dark:text-"]),
+html.dark .text-red-700:not([class*="dark:text-"]),
+html.dark .text-red-600:not([class*="dark:text-"]) {
+  color: #fca5a5;
+}
+
+html.dark .bg-sky-50:not([class*="dark:bg-"]),
+html.dark .bg-sky-50\/40:not([class*="dark:bg-"]),
+html.dark .bg-sky-100:not([class*="dark:bg-"]) {
+  background-color: #0b2438;
+}
+html.dark .border-sky-200:not([class*="dark:border-"]) {
+  border-color: #0369a1;
+}
+html.dark .text-sky-950:not([class*="dark:text-"]),
+html.dark .text-sky-900:not([class*="dark:text-"]),
+html.dark .text-sky-800:not([class*="dark:text-"]),
+html.dark .text-sky-700:not([class*="dark:text-"]) {
+  color: #7dd3fc;
+}
+
+/* Ensure SVG chart labels & Recharts tooltips stay sharp in Dark Mode */
+html.dark svg text[fill="#0f172a"],
+html.dark svg text[fill="#1e293b"] {
+  fill: #f8fafc;
+}
+html.dark svg text[fill="#334155"],
+html.dark svg text[fill="#475569"] {
+  fill: #cbd5e1;
+}
+html.dark svg text[fill="#64748b"] {
+  fill: #94a3b8;
+}
+html.dark svg line[stroke="#e2e8f0"] {
+  stroke: #334155;
+}
+.recharts-default-tooltip {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html.dark .recharts-default-tooltip {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+html.dark .recharts-tooltip-item {
+  color: #e2e8f0 !important;
+}
+
+/* Smooth print styles for receipts and A4 CFO Executive Reports */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 11mm;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  body.printing-packet #app-shell {
+    display: none !important;
+  }
+  body.printing-packet #universal-print-root {
+    display: block !important;
+  }
+  .print-break-before {
+    break-before: page;
+    page-break-before: always;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .overflow-x-auto {
+    overflow: visible !important;
+  }
+  .shadow-xs,
+  .shadow-sm,
+  .shadow-md,
+  .shadow-lg,
+  .shadow-xl,
+  .shadow-2xl {
+    box-shadow: none !important;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  svg {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  html,
+  html.dark,
+  body,
+  html.dark body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 10.5px !important;
+    line-height: 1.4 !important;
+  }
+  html.dark .bg-white,
+  html.dark .bg-slate-50,
+  html.dark .bg-slate-50\/70,
+  html.dark .bg-slate-50\/60,
+  html.dark .bg-slate-50\/40,
+  html.dark .bg-slate-100 {
+    background-color: #ffffff !important;
+  }
+  html.dark .text-slate-900,
+  html.dark .text-slate-800,
+  html.dark .text-slate-700,
+  html.dark .text-slate-600,
+  html.dark .text-slate-500 {
+    color: #0f172a !important;
+  }
+  html.dark .border-slate-200,
+  html.dark .border-slate-300 {
+    border-color: #cbd5e1 !important;
+  }
+  .print-dark-band {
+    background-color: #0f172a !important;
+    color: #ffffff !important;
+  }
+  .print-dark-band * {
+    color: #ffffff !important;
+  }
+
+  /* Boardroom A4 portrait tuning for CfoExecutiveReviewModule (188mm printable width) */
+  .cfo-exec-print {
+    width: 100% !important;
+    max-width: 100% !important;
+    color: #0f172a !important;
+    background: #ffffff !important;
+  }
+  .cfo-exec-print section {
+    border-color: #cbd5e1 !important;
+    border-radius: 6px !important;
+    background: #ffffff !important;
+  }
+  .cfo-exec-print table th,
+  .cfo-exec-print table td {
+    padding: 4px 6px !important;
+    font-size: 9px !important;
+    line-height: 1.35 !important;
+  }
+  .cfo-exec-print table.cfo-pnl-table th,
+  .cfo-exec-print table.cfo-pnl-table td {
+    padding: 3.5px 3.5px !important;
+    font-size: 8px !important;
+    line-height: 1.28 !important;
+  }
+}
+

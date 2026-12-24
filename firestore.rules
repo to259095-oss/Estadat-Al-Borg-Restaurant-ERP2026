@@ -1,0 +1,174 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'to259095@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Entity Validation Blueprints (No existing()/diff() inside validators)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 256
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspace(data, userId) {
+      return data.keys().hasAll(['ownerId', 'companyNameAr', 'companyNameEn', 'activeBranchId', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'companyNameAr', 'companyNameEn', 'activeBranchId', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == userId
+        && data.companyNameAr is string && data.companyNameAr.size() >= 1 && data.companyNameAr.size() <= 200
+        && data.companyNameEn is string && data.companyNameEn.size() >= 1 && data.companyNameEn.size() <= 200
+        && data.activeBranchId is string && data.activeBranchId.size() >= 1 && data.activeBranchId.size() <= 64
+        && data.status in ['active', 'archived']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidErpModule(data, userId, moduleId) {
+      return data.keys().hasAll(['ownerId', 'workspaceId', 'moduleId', 'data', 'version', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'workspaceId', 'moduleId', 'data', 'version', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && isValidId(data.workspaceId)
+        && data.ownerId == userId
+        && data.workspaceId == userId
+        && data.moduleId in ['metadata', 'catalog', 'partners', 'transactions', 'ledger']
+        && data.moduleId == moduleId
+        && data.data is map
+        && data.version is number && data.version >= 1
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Connection Probe Document
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    // Admin Registry (Read-only for owner)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list, write: if false;
+    }
+
+    // User Profiles (Strict PII Isolation)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // ERP Workspaces
+    match /workspaces/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerifiedUser() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidWorkspace(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidWorkspace(incoming(), userId)
+        && existing().status != 'archived'
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['companyNameAr', 'companyNameEn', 'activeBranchId', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      // Partitioned ERP Domain Modules (Master Gate + Atomicity)
+      match /erp_modules/{moduleId} {
+        allow get: if isValidId(userId)
+          && isValidId(moduleId)
+          && (isOwner(userId) || isAdmin())
+          && exists(/databases/$(database)/documents/workspaces/$(userId))
+          && get(/databases/$(database)/documents/workspaces/$(userId)).data.ownerId == userId;
+        allow list: if isVerifiedUser()
+          && userId == request.auth.uid
+          && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(moduleId)
+          && isOwner(userId)
+          && isValidErpModule(incoming(), userId, moduleId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/workspaces/$(userId))
+          && getAfter(/databases/$(database)/documents/workspaces/$(userId)).data.ownerId == request.auth.uid;
+        allow update: if isValidId(userId)
+          && isValidId(moduleId)
+          && (isOwner(userId) || isAdmin())
+          && isValidErpModule(incoming(), userId, moduleId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().workspaceId == existing().workspaceId
+          && incoming().moduleId == existing().moduleId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/workspaces/$(userId))
+          && get(/databases/$(database)/documents/workspaces/$(userId)).data.ownerId == existing().ownerId
+          && get(/databases/$(database)/documents/workspaces/$(userId)).data.status != 'archived'
+          && (
+            isAdmin() ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['data', 'version', 'updatedAt'])
+          );
+        allow delete: if false;
+      }
+    }
+  }
+}

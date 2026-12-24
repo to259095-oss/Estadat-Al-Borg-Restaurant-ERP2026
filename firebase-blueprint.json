@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile with isolated PII fields.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified user email address",
+          "maxLength": 256
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name of the authenticated user",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of user registration"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "Workspace": {
+      "title": "Workspace",
+      "description": "Root ERP workspace owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the workspace owner",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "companyNameAr": {
+          "type": "string",
+          "description": "Company Arabic display name",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "companyNameEn": {
+          "type": "string",
+          "description": "Company English display name",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "activeBranchId": {
+          "type": "string",
+          "description": "Currently selected branch identifier",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "archived"],
+          "description": "Lifecycle status of the workspace"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of workspace creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last workspace update"
+        }
+      },
+      "required": ["ownerId", "companyNameAr", "companyNameEn", "activeBranchId", "status", "createdAt", "updatedAt"]
+    },
+    "ErpModule": {
+      "title": "ErpModule",
+      "description": "Partitioned ERP state domain module stored natively as maps and lists under a workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workspaceId": {
+          "type": "string",
+          "description": "Parent workspace document ID",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "moduleId": {
+          "type": "string",
+          "enum": ["metadata", "catalog", "partners", "transactions", "ledger"],
+          "description": "Domain partition identifier"
+        },
+        "data": {
+          "type": "object",
+          "description": "Structured ERP domain payload stored as native Firestore maps and lists"
+        },
+        "version": {
+          "type": "number",
+          "description": "Monotonic module revision counter"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of module creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last module update"
+        }
+      },
+      "required": ["ownerId", "workspaceId", "moduleId", "data", "version", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile documents isolated per authenticated owner."
+    },
+    "/workspaces/{userId}": {
+      "schema": { "$ref": "#/entities/Workspace" },
+      "description": "Root ERP workspace metadata document per authenticated user."
+    },
+    "/workspaces/{userId}/erp_modules/{moduleId}": {
+      "schema": { "$ref": "#/entities/ErpModule" },
+      "description": "Partitioned ERP state modules (metadata, catalog, partners, transactions, ledger)."
+    }
+  }
+}
